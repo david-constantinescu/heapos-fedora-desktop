@@ -39,7 +39,6 @@ git
 curl
 jq
 rsync
-htop
 btop
 tmux
 distrobox
@@ -163,5 +162,14 @@ nautilus
 yaru-theme
 file-roller
 gnome-text-editor
+vlc
+dnsmasq
+webkitgtk6.0
+p7zip
+p7zip-plugins
+unar
+zip
+unzip
+zstd
 ptyxis
 gnome-disk-utility

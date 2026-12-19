@@ -11,7 +11,7 @@ share=$root/usr/share/heapos
 rm -rf "$share/apps" "$share/wallpapers" "$share/source"
 mkdir -p "$share/apps" "$share/wallpapers" "$root/usr/bin" "$root/usr/share/applications" \
   "$root/usr/share/icons/hicolor/scalable/apps"
-cp -r "$src"/apps/{dock,installer,launcher,settings,store,theme,welcome} "$share/apps/"
+cp -r "$src"/apps/{dock,installer,launcher,settings,store,theme,webapp,welcome} "$share/apps/"
 cp "$src"/assets/wallpapers/* "$share/wallpapers/"
 find "$share" -name __pycache__ -type d -prune -exec rm -rf {} +
 # the name people see (the ID stays fedora, which package sources go by)
@@ -38,6 +38,10 @@ app heap-store store
 app heap-theme theme HEAP_WALLPAPER_DIR=/usr/share/heapos/wallpapers
 app heap-settings settings HEAP_WALLPAPER_DIR=/usr/share/heapos/wallpapers HEAP_XKB_RULES=/usr/share/X11/xkb/rules/evdev.lst
 app heap-welcome welcome
+app heap-webapp webapp
+install -m755 "$src/scripts/heap-adblock" "$root/usr/bin/heap-adblock"
+/bin/sh "$src/scripts/firefox-policies.sh" "$root"
+install -m644 "$src/modules/extras.json" "$share/extras.json"
 app heap-installer installer
 
 entry() { # id name comment exec icon categories [extra line]
