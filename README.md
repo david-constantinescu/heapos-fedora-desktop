@@ -6,7 +6,7 @@ The macOS-like HeapOS desktop on Fedora packages: one bar at the top, search tha
 
 ![HeapOS search answering a request to make the screen darker](https://os.soft-hoarders.com/img/search.png)
 
-HeapOS has been installed in full on real hardware, but not on every kind of computer. The installer erases the disk you choose, so back up first.
+HeapOS has been installed in full on real hardware, but not on every kind of computer. The installer can erase a disk, use its free space beside another system, or replace one partition. Back up first: installing beside another system is new and has had less testing.
 
 To build the installer yourself: `cd fedora && ./build.sh && ./make-iso.sh` (needs Podman)
 
