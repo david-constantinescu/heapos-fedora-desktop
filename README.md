@@ -1,7 +1,14 @@
 # HeapOS: Fedora desktop
 
-The HeapOS desktop on Fedora packages. Build with `cd fedora && ./build.sh && ./make-iso.sh` (needs podman).
+The macOS-like HeapOS desktop on Fedora packages: one bar at the top, search that takes a sentence, and the same apps and settings as the NixOS edition.
 
-Part of HeapOS, which ships as four editions (NixOS or Fedora, desktop or server). Source of all four together: https://github.com/david-constantinescu/heap
+**[Website](https://os.soft-hoarders.com)** · **[Download](https://os.soft-hoarders.com/download)** · **[Documentation](https://os.soft-hoarders.com/docs)**
 
-Site and docs: see the `docs/` folder and https://os.soft-hoarders.com when it is live.
+![HeapOS search answering a request to make the screen darker](https://os.soft-hoarders.com/img/search.png)
+
+HeapOS has been installed in full on real hardware, but not on every kind of computer. The installer erases the disk you choose, so back up first.
+
+To build the installer yourself: `cd fedora && ./build.sh && ./make-iso.sh` (needs Podman)
+
+HeapOS also comes as NixOS and server editions, plus Lite for old computers. All the source is in [david-constantinescu/heap](https://github.com/david-constantinescu/heap).
+
