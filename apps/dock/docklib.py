@@ -33,7 +33,7 @@ SHORT_NAMES = {
     "org.gnome.SystemMonitor": "activity-monitor", "org.gnome.Characters": "characters",
     "org.gnome.Console": "terminal", "org.gnome.Totem": "videos", "org.gnome.Showtime": "videos", "org.gnome.Snapshot": "camera",
     "org.gnome.SoundRecorder": "recorder", "org.gnome.FileRoller": "archives", "org.gnome.Geary": "mail",
-    "org.gnome.Shotwell": "photos", "shotwell": "photos", "code": "code", "vscode": "code", "com.microsoft.VSCode": "code", "com.google.Chrome": "chrome",
+    "org.gnome.Shotwell": "photos", "shotwell": "photos", "code": "vs code", "vscode": "vs code", "com.microsoft.VSCode": "vs code", "com.visualstudio.code": "vs code", "com.google.Chrome": "chrome",
     "org.heapos.Store": "store", "org.heapos.Settings": "settings", "org.heapos.Installer": "installer",
     "org.heapos.Welcome": "welcome", "org.gnome.World.Iotas": "notes", "io.github.mrvladus.List": "reminders",
     "com.github.johnfactotum.Foliate": "books", "apple-music": "music",
@@ -232,7 +232,7 @@ def recording_path(home, when):
 
 # the bar's options; Settings writes them, the control center keeps its layout in the same file
 PREFS = {"clock24": False, "date": True, "seconds": False, "player": True,
-         "battery_percent": True}
+         "battery_percent": True, "reopen_windows": True}
 
 
 def prefs_path(env):
@@ -463,13 +463,13 @@ def size_text(count):
 
 
 def rate_text(count):
-    """Bytes a second in at most four characters, for the bar: 0K, 999K, 1.2M, 35M."""
+    """Bytes a second, short, for the bar: 0 KB, 999 KB, 1.2 MB, 35 MB."""
     count /= 1024
-    for unit in ("K", "M"):
+    for unit in ("KB", "MB"):
         if count < 999.5:
-            return ("%.1f%s" if unit == "M" and count < 9.95 else "%.0f%s") % (count, unit)
+            return ("%.1f %s" if unit == "MB" and count < 9.95 else "%.0f %s") % (count, unit)
         count /= 1024
-    return "%.1fG" % count
+    return "%.1f GB" % count
 
 
 def battery_text(state):

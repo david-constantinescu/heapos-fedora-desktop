@@ -97,7 +97,7 @@ class HeapMark(Gtk.DrawingArea):
 class Battery(Gtk.DrawingArea):
     """A battery with the percentage written inside."""
 
-    WIDTH, BOLT = 34, 9
+    WIDTH, BOLT = 34, 7
 
     def __init__(self):
         super().__init__(content_width=self.WIDTH, content_height=16, valign=Gtk.Align.CENTER)
@@ -108,28 +108,16 @@ class Battery(Gtk.DrawingArea):
     def set_state(self, state):
         self.state = state
         self.set_visible(state is not None)
-        # room for the lightning bolt that shows while the battery is charging
+        # a little wider while charging: the lightning bolt sits inside, after the number
         self.set_content_width(self.WIDTH + (self.BOLT if state and state["charging"] else 0))
         if state:
             self.set_tooltip_text("Battery %d%%. %s" % (state["percent"], docklib.battery_text(state)))
         self.queue_draw()
 
-    def _bolt(self, cr, height):
-        _bolt_path(cr, 0.5, 1, height - 2)
-        cr.set_source_rgba(0.19, 0.69, 0.31, 0.98)
-        cr.fill_preserve()
-        ink(self, cr, 0.5)
-        cr.set_line_width(0.6)
-        cr.stroke()
-
     def _draw(self, _area, cr, width, height):
         if not self.state:
             return
         percent = self.state["percent"]
-        if self.state["charging"]:
-            self._bolt(cr, height)
-            cr.translate(self.BOLT, 0)
-            width -= self.BOLT
         body = width - 3
         rounded(cr, 0.5, 0.5, body - 1, height - 1, 4.5)
         ink(self, cr, 0.55)
@@ -148,14 +136,23 @@ class Battery(Gtk.DrawingArea):
         if inner > 0:
             rounded(cr, 2, 2, max(inner, 3), height - 4, 3)
             cr.fill()
-        if not self.number:
-            return
-        layout = self.create_pango_layout(str(percent))
-        layout.set_font_description(Pango.FontDescription.from_string("Inter Bold 7.5"))
-        text_width, text_height = layout.get_pixel_size()
+        # the number and, while charging, the bolt to its right, centred together
+        bolt = height - 6 if self.state["charging"] else 0
+        layout, text_width, text_height = None, 0, 0
+        if self.number:
+            layout = self.create_pango_layout(str(percent))
+            layout.set_font_description(Pango.FontDescription.from_string("Inter Bold 7.5"))
+            text_width, text_height = layout.get_pixel_size()
+        gap = 1 if layout and bolt else 0
+        x = (body - text_width - gap - bolt * 0.55) / 2
         ink(self, cr)
-        cr.move_to((body - text_width) / 2, (height - text_height) / 2)
-        PangoCairo.show_layout(cr, layout)
+        if layout:
+            cr.move_to(x, (height - text_height) / 2)
+            PangoCairo.show_layout(cr, layout)
+        if bolt:
+            cr.new_path()
+            _bolt_path(cr, x + text_width + gap, (height - bolt) / 2, bolt)
+            cr.fill()
 
 
 def _bolt_path(cr, x, y, h):
@@ -275,9 +272,9 @@ class Hardware(Gtk.MenuButton):
             os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons"))
         box = Gtk.Box(spacing=8)
         self.short = {}
-        # the network label is wide enough for "↓999K ↑999K", so the bar never shifts
+        # the network label is wide enough for "↓999 KB ↑999 KB", so the bar never shifts
         for key, icon, width in (("cpu", "heap-cpu-symbolic", 4),
-                                 ("memory", "heap-memory-symbolic", 4), ("net", None, 11)):
+                                 ("memory", "heap-memory-symbolic", 4), ("net", None, 15)):
             part = Gtk.Box(spacing=4)
             if icon:
                 part.append(Gtk.Image.new_from_icon_name(icon))
