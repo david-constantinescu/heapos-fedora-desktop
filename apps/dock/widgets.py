@@ -51,12 +51,13 @@ class Dots(Gtk.DrawingArea):
 def logo_file(env=None):
     """The logo of the distribution this is built on (Fedora's, or the Nix snowflake), or None.
 
-    Looked up by file in the generic icon folder: the icon theme's own "start-here" is an Apple.
+    Fedora's comes with the bar: the system's own icon has a see-through "f" that turns dark on it.
+    The snowflake is looked up by file in the generic icon folder: the icon theme's "start-here" is an Apple.
     """
     env = os.environ if env is None else env
-    fedora = os.path.exists("/usr/share/heapos/edition")
-    relative = ("icons/hicolor/scalable/places/start-here.svg" if fedora
-                else "icons/hicolor/scalable/apps/nix-snowflake.svg")
+    if os.path.exists("/usr/share/heapos/edition"):
+        return os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons", "fedora-logo.svg")
+    relative = "icons/hicolor/scalable/apps/nix-snowflake.svg"
     folders = (env.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
     folders += ["/run/current-system/sw/share", "/usr/share"]
     for folder in folders:
