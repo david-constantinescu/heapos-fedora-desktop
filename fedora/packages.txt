@@ -137,6 +137,9 @@ cups
 cups-filters
 avahi
 nss-mdns
+# Mozilla's Firefox package claims to provide these libraries (it carries its own copies), so dnf would
+# leave them out, and the disk service crashes without them
+nss
 gutenprint-cups
 hplip
 splix
@@ -160,6 +163,9 @@ gnome-weather
 gnome-sound-recorder
 snapshot
 nautilus
+sushi
+poppler-glib
+python3-pypdf
 yaru-theme
 file-roller
 gnome-text-editor

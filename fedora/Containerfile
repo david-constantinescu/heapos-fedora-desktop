@@ -11,6 +11,13 @@ RUN git clone --depth 1 --branch v2.4.0 https://github.com/linux-on-mac/mbpfan /
  && make -C /src/mbpfan && install -Dm755 /src/mbpfan/bin/mbpfan /out/mbpfan \
  && install -Dm644 /src/mbpfan/mbpfan.conf /out/mbpfan.conf
 
+# the app grid, with HeapOS's patch: a search lists the closest name first, not alphabetically
+FROM registry.fedoraproject.org/fedora:${RELEASE} AS drawer
+RUN dnf -y install git golang gcc gtk3-devel gtk-layer-shell-devel gobject-introspection-devel
+COPY modules/nwg-drawer-rank.patch /tmp/
+RUN git clone --depth 1 --branch v0.7.6 https://github.com/nwg-piotr/nwg-drawer /src \
+ && cd /src && git apply /tmp/nwg-drawer-rank.patch && GOTOOLCHAIN=auto go build -p 3 -o /out/nwg-drawer .
+
 FROM registry.fedoraproject.org/fedora:${RELEASE} AS bootstrap
 ARG RELEASE
 RUN dnf -y --installroot=/rootfs --use-host-config --releasever=${RELEASE} --setopt=install_weak_deps=False \
@@ -22,6 +29,7 @@ COPY fedora/repos/ /etc/yum.repos.d/
 COPY fedora/packages.txt fedora/packages.sh /tmp/build/
 RUN --mount=type=cache,target=/var/cache/libdnf5 /bin/bash /tmp/build/packages.sh
 COPY --from=tools /out/ /tmp/build/tools/
+COPY --from=drawer /out/ /tmp/build/tools/
 # HeapOS's own files, kept apart so that changing them does not download everything again
 COPY . /tmp/heapos/
 RUN /bin/bash /tmp/heapos/fedora/system.sh && rm -rf /tmp/heapos /tmp/build

@@ -5,6 +5,7 @@ set -euo pipefail
 
 tools=/tmp/build/tools
 install -m755 "$tools/regreet" /usr/bin/regreet
+install -m755 "$tools/nwg-drawer" /usr/bin/nwg-drawer # over the packaged one
 install -m755 "$tools/mbpfan" /usr/sbin/mbpfan
 [ -f /etc/mbpfan.conf ] || install -m644 "$tools/mbpfan.conf" /etc/mbpfan.conf
 

@@ -10,7 +10,7 @@ HeapOS has been installed in full on real hardware, but not on every kind of com
 
 To build the installer yourself: `cd fedora && ./build.sh && ./make-iso.sh` (needs Podman)
 
-HeapOS also comes as NixOS and server editions, plus Lite for old computers. All the source is in [david-constantinescu/heap](https://github.com/david-constantinescu/heap).
+HeapOS also comes as desktop and server editions on NixOS, Fedora and Debian, plus Lite for old computers. All the source is in [david-constantinescu/heap](https://github.com/david-constantinescu/heap).
 
 
 ## Licence

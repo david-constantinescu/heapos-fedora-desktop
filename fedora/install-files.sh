@@ -11,7 +11,7 @@ share=$root/usr/share/heapos
 rm -rf "$share/apps" "$share/wallpapers" "$share/source"
 mkdir -p "$share/apps" "$share/wallpapers" "$root/usr/bin" "$root/usr/share/applications" \
   "$root/usr/share/icons/hicolor/scalable/apps"
-cp -r "$src"/apps/{dock,installer,launcher,settings,store,theme,webapp,welcome} "$share/apps/"
+cp -r "$src"/apps/{dock,installer,launcher,preview,settings,store,theme,webapp,welcome} "$share/apps/"
 cp "$src"/assets/wallpapers/* "$share/wallpapers/"
 find "$share" -name __pycache__ -type d -prune -exec rm -rf {} +
 # the name people see (the ID stays fedora, which package sources go by)
@@ -19,12 +19,15 @@ sed -e 's/^NAME=.*/NAME="HeapOS"/' -e 's/^PRETTY_NAME=.*/PRETTY_NAME="HeapOS (Fe
   "$root/usr/lib/os-release" > "$root/etc/os-release.new"
 mv -f "$root/etc/os-release.new" "$root/etc/os-release"
 echo fedora > "$share/edition"
+# the macOS-style pointers Settings offers
+sh "$src/scripts/get-cursors.sh" "${root:-/}"
 # what the installer reads its own settings from
 mkdir -p "$share/installer" && cp "$src/installer/authorized_keys" "$share/installer/"
 
 app() { # command folder [environment...]
   local name=$1 folder=$2
   shift 2
+  [ -f "$share/apps/$folder/main.py" ] || { echo "$name: apps/$folder was not copied" >&2; exit 1; }
   { echo '#!/bin/sh'
     for assignment in "$@"; do echo "export $assignment"; done
     echo "exec /usr/bin/python3 /usr/share/heapos/apps/$folder/main.py \"\$@\""
@@ -39,6 +42,15 @@ app heap-theme theme HEAP_WALLPAPER_DIR=/usr/share/heapos/wallpapers
 app heap-settings settings HEAP_WALLPAPER_DIR=/usr/share/heapos/wallpapers HEAP_XKB_RULES=/usr/share/X11/xkb/rules/evdev.lst
 app heap-welcome welcome
 app heap-webapp webapp
+app heap-preview preview
+install -Dm644 "$src/apps/preview/org.heapos.Preview.desktop" "$root/usr/share/applications/org.heapos.Preview.desktop"
+# as on a Mac, pictures and PDFs open in Preview
+mkdir -p "$root/etc/xdg"
+{ echo '[Default Applications]'
+  for kind in application/pdf image/png image/jpeg image/gif image/webp image/svg+xml image/bmp image/tiff image/heif image/avif; do
+    echo "$kind=org.heapos.Preview.desktop"
+  done
+} > "$root/etc/xdg/mimeapps.list"
 install -m755 "$src/scripts/heap-adblock" "$root/usr/bin/heap-adblock"
 /bin/sh "$src/scripts/firefox-policies.sh" "$root"
 install -m644 "$src/modules/extras.json" "$share/extras.json"
@@ -69,13 +81,16 @@ alias_icon() {
   shift
   for other in "$@"; do
     found=$(find -L "$root"/usr/share/icons/Yaru* -path '*apps*' -name "$other.svg" -print -quit 2>/dev/null || true)
-    if [ -n "$found" ]; then cp -L "$found" "$theme/apps/$name.svg"; return 0; fi
+    # some exist only as pictures: take the large one
+    [ -n "$found" ] || found=$(find -L "$root"/usr/share/icons/Yaru* -path '*/256x256/apps/*' -name "$other.png" -print -quit 2>/dev/null || true)
+    if [ -n "$found" ]; then cp -L "$found" "$theme/apps/$name.${found##*.}"; return 0; fi
   done
 }
 alias_icon heap-store org.gnome.Software softwarecenter
 alias_icon org.heapos.Settings preferences-system org.gnome.Settings
 alias_icon firefox-devedition firefox-developer-edition firefox-nightly firefox
 alias_icon org.gnome.Ptyxis org.gnome.Terminal utilities-terminal
+alias_icon org.heapos.Preview org.gnome.eog org.gnome.Loupe image-viewer
 alias_icon code visual-studio-code com.visualstudio.code vscode
 alias_icon org.gnome.World.Iotas notes org.gnome.Notes
 alias_icon com.github.johnfactotum.Foliate books org.gnome.Books
@@ -87,11 +102,16 @@ install -m755 "$src/fedora/scripts/heap.sh" "$root/usr/bin/heap"
 install -m755 "$src/scripts/firstboot-server.sh" "$root/usr/bin/heap-setup"
 install -m755 "$src/scripts/remote.sh" "$root/usr/bin/heap-remote"
 install -m755 "$src/scripts/super.sh" "$root/usr/bin/heap-super"
+install -m755 "$src/fedora/scripts/ctf-extras.sh" "$root/usr/bin/heap-ctf-extras"
 # the installer: the shared engine with the Fedora way of installing put in before it starts
 { sed '/^main "\$@"$/d' "$src/scripts/install.sh"; cat "$src/fedora/scripts/install-system.sh"; echo 'main "$@"'; } \
   > "$root/usr/bin/heap-install"
 sed -i '1i #!/bin/bash' "$root/usr/bin/heap-install"
 chmod 755 "$root/usr/bin/heap-install"
+
+# HeapOS starts this password window itself (heap-polkit.service): started a second time at sign-in, one fails
+agent=$root/etc/xdg/autostart/polkit-mate-authentication-agent-1.desktop
+if [ -f "$agent" ] && ! grep -q '^Hidden=true' "$agent"; then echo 'Hidden=true' >> "$agent"; fi
 
 install -Dm644 "$src/desktop/mako.conf" "$root/etc/xdg/mako/config"
 for conf in hyprland.lua hypridle.conf hyprlock.conf; do
